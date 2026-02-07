@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - เจ้าหน้าที่</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+    <nav class="navbar navbar-dark bg-primary mb-4">
+        <div class="container">
+            <span class="navbar-brand">Admin Panel: ตรวจสอบการเยียวยา</span>
+            <div class="d-flex text-white align-items-center">
+                <span class="me-3">จนท: <%= user.username %></span>
+                <a href="/logout" class="btn btn-sm btn-outline-light">ออกจากระบบ</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <div class="card text-white bg-info mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">จำนวนคำขอทั้งหมด</h5>
+                        <p class="card-text fs-2"><%= claims.length %> รายการ</p>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">รายการคำขอทั้งหมดในระบบ</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>วันที่ยื่น</th>
+                            <th>รหัสคำขอ</th>
+                            <th>รหัสผู้ขอ (RefID)</th>
+                            <th>สถานะ</th>
+                            <th class="text-end">จำนวนเงิน</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% claims.forEach(function(claim) { %>
+                            <tr>
+                                <td><%= claim.Date %></td>
+                                <td><%= claim.ClaimID %></td>
+                                <td><%= claim.ClaimantID %></td>
+                                <td>
+                                    <% if(claim.Status === 'Approved') { %>
+                                        <span class="text-success fw-bold">✓ อนุมัติ</span>
+                                    <% } else { %>
+                                        <span class="text-warning fw-bold">⌛ รอผล</span>
+                                    <% } %>
+                                </td>
+                                <td class="text-end">
+                                    <%= Number(claim.Amount).toLocaleString() %>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

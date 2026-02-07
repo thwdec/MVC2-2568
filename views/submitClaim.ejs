@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ยื่นคำขอรับเงินเยียวยา</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">ยื่นคำขอรับเงินเยียวยา</h4>
+                    </div>
+                    <div class="card-body">
+
+                        <div class="alert alert-info">
+                            <h5>ข้อมูลผู้ยื่นคำขอ (ตรวจสอบความถูกต้อง)</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>รหัสประชาชน:</strong>
+                                        <%= claimant.ClaimantID %>
+                                    </p>
+                                    <p><strong>ชื่อ-นามสกุล:</strong>
+                                        <%= claimant.FirstName %>
+                                            <%= claimant.LastName %>
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>รายได้ต่อเดือน:</strong>
+                                        <%= Number(claimant.MonthlyIncome).toLocaleString() %> บาท
+                                    </p>
+                                    <p><strong>ประเภทผู้มีสิทธิ์:</strong> <span class="badge bg-warning text-dark">
+                                            <%= claimant.Type %>
+                                        </span></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <div class="text-center my-4 p-4 border rounded bg-white">
+                            <h1 class="display-4 text-success fw-bold">
+                                <%= estimatedAmount.toLocaleString() %> บาท
+                            </h1>
+
+                            <p class="small text-muted">
+                                *คำนวณจากรายได้ <%= Number(claimant.MonthlyIncome).toLocaleString() %> บาท ตามนโยบายรัฐ
+                            </p>
+                        </div>
+
+                        <form action="/submit-claim" method="POST">
+                            <input type="hidden" name="claimantId" value="<%= claimant.ClaimantID %>">
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-lg btn-success">ยืนยันการยื่นคำขอ</button>
+                                <a href="/dashboard" class="btn btn-outline-secondary">ยกเลิก / กลับหน้าหลัก</a>
+                            </div>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

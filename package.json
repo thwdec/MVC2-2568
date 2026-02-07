@@ -1,0 +1,27 @@
+{
+  "name": "relief-fund-system",
+  "version": "1.0.0",
+  "description": "ระบบจัดการเงินเยียวยาด้วยสถาปัตยกรรม MVC",
+  "main": "server.js",
+  "scripts": {
+    "npm start": "node server.js"
+  },
+  "keywords": [
+    "mvc",
+    "express",
+    "relief-fund",
+    "nodejs"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "csv-parse": "^5.5.3",
+    "csv-stringify": "^6.4.5",
+    "ejs": "^3.1.9",
+    "express": "^4.18.2",
+    "express-session": "^1.18.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.3"
+  }
+}
