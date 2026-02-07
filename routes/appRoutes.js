@@ -1,16 +1,15 @@
 const express = require('express');
 const router = express.Router();
 
-// --- 1. Import Controllers (ผู้จัดการ) ---
+// 1. Controllers 
 const authController = require('../controllers/authController');
 const reliefController = require('../controllers/reliefController');
 
-// --- 2. Import Middleware (ด่านตรวจความปลอดภัย) ---
+// 2. Middleware
 const { isLoggedIn, isStaff } = require('../middleware/authMiddleware');
 
-// ส่วนที่ 1: Authentication (ไม่ต้อง Login ก็เข้าได้)
-
-// หน้าแรกสุด (Redirect ไป Login ถ้ายังไม่เข้าสู่ระบบ)
+// ส่วน1: Authentication
+// Login
 router.get('/', (req, res) => {
     res.redirect('/login');
 });
@@ -23,28 +22,18 @@ router.post('/login', authController.handleLogin);
 router.get('/logout', authController.handleLogout);
 
 
-// ส่วนที่ 2: Dashboard & รายการคำขอ (ต้อง Login ก่อน)
+// ส่วน2: รายการคำขอ
 
-// แสดงหน้า Dashboard (หน้ารวมคำขอ)
-// Logic: Controller จะเช็ค Role เองว่าถ้าเป็น Staff ให้ไปหน้า dashboard_staff 
-// ถ้าเป็น User ให้ไปหน้า dashboard_user
+//แสดงรายการคำขอ
 router.get('/dashboard', isLoggedIn, reliefController.showDashboard);
 
 
-// ส่วนที่ 3: การยื่นคำขอเยียวยา (ต้อง Login ก่อน)
+// ส่วน3: การยื่นคำขอเยียวยา
 
-// แสดงหน้าฟอร์มยื่นคำขอ (GET)
+// แสดงหน้าฟอร์มยื่นคำขอ
 router.get('/submit-claim', isLoggedIn, reliefController.showSubmitClaimPage);
 
-// รับข้อมูลการยื่นคำขอเพื่อคำนวณเงินและบันทึก (POST)
-// นี่คือจุดที่จะเรียกใช้ Factory Pattern ใน Controller
+// รับข้อมูลการยื่นคำ
 router.post('/submit-claim', isLoggedIn, reliefController.handleSubmitClaim);
-
-
-// ส่วนที่ 4: สำหรับเจ้าหน้าที่เท่านั้น (ตัวอย่างเพิ่มเติม)
-
-// สมมติ: ดูรายละเอียดคำขอแบบเจาะลึก (เฉพาะ Staff)
-// router.get('/claim-detail/:id', isLoggedIn, isStaff, reliefController.showClaimDetail);
-
 
 module.exports = router;

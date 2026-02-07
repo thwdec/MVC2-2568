@@ -1,15 +1,15 @@
 const claimantModel = require('../models/claimantModel');
 const claimDBModel = require('../models/claimDBModel');
 const compensationModel = require('../models/compensationModel');
-const ClaimFactory = require('../models/ClaimFactory'); // ประกาศตรงนี้แค่ครั้งเดียวพอครับ
+const ClaimFactory = require('../models/ClaimFactory');
 const ClaimService = require('../services/claimService');
 
-// 1. แสดงหน้า Dashboard (แยกตามบทบาทโดยใช้ Service)
+// 1.เรียกหน้าตามrole
 const showDashboard = (req, res) => {
     const user = req.session.user;
 
     try {
-        // ใช้ Service ดึงข้อมูลและตัดสินใจ Business Logic
+        // เรียกServiceมาแยกหน้าตามrole
         const claimsData = ClaimService.getDashboardData(user);
         const viewName = ClaimService.getDashboardView(user);
 
@@ -21,19 +21,19 @@ const showDashboard = (req, res) => {
     }
 };
 
-// 2. แสดงหน้ายื่นคำขอ (พร้อมยอดเงินประเมิน)
+// 2.เรียกหน้ายื่นคำขอ
 const showSubmitClaimPage = async (req, res) => {
     const user = req.session.user;
     
     try {
-        // ดึงข้อมูลส่วนตัว
+        // ดึงข้อมูลผู้ใช้
         const claimantInfo = await claimantModel.getClaimantById(user.refId);
         
         if (!claimantInfo) {
             return res.render('error', { message: 'ไม่พบข้อมูลผู้ยื่นคำขอในระบบ' });
         }
 
-        // ใช้ Factory คำนวณยอดเงินล่วงหน้า (Preview Logic)
+        // คำนวณยอดเงิน
         const tempClaim = ClaimFactory.createClaim(claimantInfo);
         const estimatedAmount = tempClaim.calculate();
 
@@ -48,34 +48,37 @@ const showSubmitClaimPage = async (req, res) => {
     }
 };
 
-// 3. จัดการการยื่นคำขอ (บันทึกลง CSV)
+// 3.จัดการการยื่นคำขอ
 const handleSubmitClaim = async (req, res) => {
     try {
         const user = req.session.user;
 
-        // A. ดึงข้อมูลผู้ยื่น
+        // ดึงข้อมูลผู้ยื่น
         const claimantData = await claimantModel.getClaimantById(user.refId);
         
         if (!claimantData) {
             throw new Error('ไม่พบข้อมูลประชากร');
         }
 
-        // B. ใช้ Factory สร้าง Object
-        const claimObject = ClaimFactory.createClaim(claimantData);
+        // สร้างรหัสคำขอจากID+ครั้ง
+        const existingClaims = claimDBModel.getClaimsByClaimant(user.refId);
+        const nextSequence = existingClaims.length + 1;
+        const customClaimId = `${user.refId}${String(nextSequence).padStart(4, '0')}`;
 
-        // C. สั่งคำนวณเงินเยียวยา
+        const claimObject = ClaimFactory.createClaim(claimantData);
+        claimObject.claimId = customClaimId;
+        // คำนวณเงิน
         const amount = claimObject.calculate();
 
-        // D. บันทึกข้อมูล
-        // 1. บันทึกใบคำขอ
+        // บันทึกข้อมูลใบคำขอ
         const saveClaimResult = claimDBModel.saveClaim({
             ClaimID: claimObject.claimId,
             ClaimantID: claimObject.claimantId,
             Date: claimObject.date,
-            Status: 'Approved' 
+            Status: 'Pending'
         });
 
-        // 2. บันทึกยอดเงิน
+        // บันทึกยอดเงิน
         const saveCompResult = compensationModel.saveCompensation({
             ClaimID: claimObject.claimId,
             Amount: amount,
@@ -83,7 +86,7 @@ const handleSubmitClaim = async (req, res) => {
         });
 
         if (saveClaimResult && saveCompResult) {
-            res.redirect('/dashboard');
+            res.redirect('/dashboard'); // กลับหน้าหลัก
         } else {
             throw new Error('บันทึกข้อมูลล้มเหลว');
         }

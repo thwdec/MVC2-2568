@@ -11,10 +11,7 @@ const readCompensationsFile = () => {
     return parse(fileContent, { columns: true, skip_empty_lines: true });
 };
 
-/**
- * 1. บันทึกผลการคำนวณเงิน
- * @param {Object} compData - { ClaimID, Amount, CalcDate }
- */
+// 1. บันทึกผลการคำนวณเงิน
 const saveCompensation = (compData) => {
     try {
         const compensations = readCompensationsFile();
@@ -29,10 +26,7 @@ const saveCompensation = (compData) => {
     }
 };
 
-/**
- * 2. ดึงยอดเงินจากเลขที่คำขอ (เอาไว้โชว์ในตารางคู่กับสถานะ)
- * @param {string} claimId 
- */
+// 2. ดึงยอดเงินจากเลขที่คำขอ
 const getCompensationByClaimId = (claimId) => {
     const compensations = readCompensationsFile();
     return compensations.find(c => c.ClaimID === claimId);
